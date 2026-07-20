@@ -11,6 +11,23 @@ builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
+// ---- CÓDIGO PARA CRIAR A BASE DE DADOS AUTOMATICAMENTE NA NUVEM ----
+using (var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    try
+    {
+        var context = services.GetRequiredService<ApplicationDbContext>();
+        context.Database.Migrate(); // Isto cria o Equipamentos.db e as tabelas na nuvem!
+    }
+    catch (Exception ex)
+    {
+        var logger = services.GetRequiredService<ILogger<Program>>();
+        logger.LogError(ex, "Ocorreu um erro a criar a base de dados.");
+    }
+}
+// ---------------------------------------------------------------------
+
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
